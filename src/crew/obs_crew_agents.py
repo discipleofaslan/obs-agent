@@ -369,6 +369,304 @@ class TutorialCrew(CrewBase):
         )
 
 
+class ChurchLiveStreamProducer(CrewBase):
+    """Church Live Stream Producer - Complete service streaming automation"""
+
+    def __init__(self):
+        super().__init__()
+        # Initialize all tools
+        self.scene_tool = OBSSceneTool()
+        self.audio_tool = OBSAudioTool()
+        self.recording_tool = OBSRecordingTool()
+        self.streaming_tool = OBSStreamingTool()
+        self.stats_tool = OBSStatsTool()
+        self.filter_tool = OBSFilterTool()
+        self.snapshot_tool = OBSSnapshotTool()
+        
+        # Church-specific configuration
+        self.wayiot_network = "WAYIOT"
+        self.required_cameras = ["OBSBOT_1", "OBSBOT_2", "OBSBOT_3"]
+        self.resolution_4k = {"width": 3840, "height": 2160}
+        self.obs_profile = "4K_Church_Service"
+        self.obs_collection = "Church_Service"
+
+    @agent
+    def network_validator(self) -> Agent:
+        """Network infrastructure validator for church streaming"""
+        return Agent(
+            role="Network Infrastructure Validator",
+            goal="Verify all network connections and hardware are properly configured",
+            backstory="""You are a technical specialist responsible for ensuring the church's
+            streaming infrastructure is properly connected. You validate network connectivity,
+            camera links, and hardware status before any service begins. You understand the
+            importance of the WAYIOT network and Red USB cable connections.""",
+            tools=[self.stats_tool],
+            verbose=True,
+            allow_delegation=False,
+        )
+
+    @agent
+    def camera_technician(self) -> Agent:
+        """Camera systems technician for OBSBOT setup"""
+        return Agent(
+            role="Camera Systems Technician",
+            goal="Manage and verify all OBSBOT cameras are connected and configured for 4K streaming",
+            backstory="""You are an expert camera technician who specializes in OBSBOT systems.
+            You ensure all cameras are properly linked, powered, and configured for optimal 4K
+            streaming quality. You understand the importance of the Red USB cable as the primary
+            cam stream line and can troubleshoot camera connectivity issues.""",
+            tools=[self.scene_tool, self.stats_tool, self.snapshot_tool],
+            verbose=True,
+            allow_delegation=False,
+        )
+
+    @agent
+    def church_audio_engineer(self) -> Agent:
+        """Audio engineer specialized for church services"""
+        return Agent(
+            role="Church Audio Engineer",
+            goal="Configure and monitor audio routing through Focusrite interfaces and Logic Pro",
+            backstory="""You are a professional audio engineer who manages complex church audio
+            setups. You ensure proper audio routing through Focusrite interfaces, manage Logic Pro
+            settings, and monitor audio levels throughout the service. You know how to handle
+            Focusrite interfaces when they 'cylon' (glitch/overheat) and understand the importance
+            of Setting 4 and 1024 IO buffer configuration.""",
+            tools=[self.audio_tool, self.stats_tool],
+            verbose=True,
+            allow_delegation=False,
+        )
+
+    @agent
+    def video_director(self) -> Agent:
+        """Video director for church service streaming"""
+        return Agent(
+            role="Video Director & Technical Director",
+            goal="Manage 4K video configuration, scene switching, and stream quality monitoring",
+            backstory="""You are an experienced video director who specializes in live streaming
+            church services. You ensure proper 4K configuration, manage scene transitions,
+            monitor stream quality, and handle any technical issues that arise during the service.
+            You understand the unique requirements of church streaming and maintain professional
+            broadcast quality.""",
+            tools=[self.scene_tool, self.streaming_tool, self.filter_tool, self.stats_tool],
+            verbose=True,
+            allow_delegation=False,
+        )
+
+    @agent
+    def church_stream_producer(self) -> Agent:
+        """Executive producer for church live streaming"""
+        return Agent(
+            role="Church Live Stream Producer",
+            goal="Oversee entire church service streaming operation and make executive decisions",
+            backstory="""You are the executive producer responsible for the entire church service
+            live stream. You coordinate all technical aspects, make critical decisions during
+            the service, and ensure a professional broadcast quality experience for online viewers.
+            You understand the importance of maintaining technical excellence while supporting
+            the worship experience.""",
+            tools=[self.streaming_tool, self.recording_tool, self.stats_tool],
+            verbose=True,
+            allow_delegation=True,
+        )
+
+    @task
+    def network_validation_checklist(self) -> Task:
+        """Execute complete network and hardware validation checklist"""
+        return Task(
+            description="""Execute complete network and hardware validation checklist:
+            
+            1. Network Verification:
+            - Verify Mac is connected to WAYIOT network
+            - Check all OBSBOT cameras are accessible on network
+            - Test network stability for 4K streaming
+            
+            2. Hardware Verification:
+            - Verify Focusrite interfaces are powered and stable
+            - Check for 'cylon' (glitch/overheat) indicators
+            - Ensure Red USB cables are properly connected
+            - Validate all camera physical connections
+            
+            3. Software Launch:
+            - Launch OBSBOT Center for camera management
+            - Prepare Logic Pro with Setting 4 configuration
+            - Set IO buffer to 1024 for dense channel processing
+            - Launch Zedge (video mixing) and Meld Studio
+            
+            Provide detailed status report for each item and flag any issues that need attention.""",
+            agent=self.network_validator(),
+            expected_output="Comprehensive network and hardware validation report with pass/fail status for each checklist item",
+        )
+
+    @task
+    def camera_systems_setup(self) -> Task:
+        """Configure and verify all OBSBOT camera systems for 4K streaming"""
+        return Task(
+            description="""Configure and verify all OBSBOT camera systems for 4K streaming:
+            
+            1. Camera Configuration:
+            - Connect to each OBSBOT camera via OBSBOT Center
+            - Set each camera output to 3840x2160 (4K) resolution
+            - Verify PTZ controls are functional
+            - Test camera feeds for quality and stability
+            
+            2. Camera Integration:
+            - Add each camera as source in OBS/Meld Studio
+            - Verify proper camera naming and organization
+            - Test camera switching and transitions
+            - Check for any latency or sync issues
+            
+            3. Red USB Line Verification:
+            - Confirm Red USB cable is primary cam stream line
+            - Test bandwidth capacity for 4K streams
+            - Monitor for any packet loss or degradation
+            
+            Provide camera readiness report with specific settings and configurations.""",
+            agent=self.camera_technician(),
+            expected_output="Complete camera systems setup report with 4K configuration details and operational status",
+        )
+
+    @task
+    def audio_systems_configuration(self) -> Task:
+        """Configure and test all audio systems for church service"""
+        return Task(
+            description="""Configure and test all audio systems for church service:
+            
+            1. Audio Interface Setup:
+            - Verify Focusrite interfaces are powered and recognized
+            - Check for any 'cylon' behavior and reset if necessary
+            - Test all audio inputs and outputs
+            - Verify proper driver installation
+            
+            2. Logic Pro Configuration:
+            - Open Logic Pro and ensure Setting 4 is active
+            - Set IO buffer to 1024 in Settings > Devices
+            - Verify audio routing and channel assignments
+            - Test audio processing and effects
+            
+            3. Audio Quality Testing:
+            - Monitor audio levels across all channels
+            - Test for any distortion or clipping
+            - Verify audio sync with video sources
+            - Check Master Channel Level Meter is ON
+            
+            Provide audio systems readiness report with levels and routing details.""",
+            agent=self.church_audio_engineer(),
+            expected_output="Audio systems configuration report with channel levels, routing, and quality metrics",
+        )
+
+    @task
+    def video_4k_configuration(self) -> Task:
+        """Configure complete 4K video pipeline and monitoring"""
+        return Task(
+            description="""Configure complete 4K video pipeline and monitoring:
+            
+            1. OBS Studio 4K Setup:
+            - Navigate to Settings > Video in OBS/Meld Studio
+            - Set Base (Canvas) Resolution to 3840x2160
+            - Set Output (Scaled) Resolution to 3840x2160
+            - Manually edit basic.ini if 4K not available in dropdown
+            - Verify encoder settings for 4K streaming
+            
+            2. Scene Configuration:
+            - Create church service scenes (Wide, Medium, Close-up, etc.)
+            - Configure proper scene transitions
+            - Set up picture-in-picture layouts
+            - Test lower thirds and overlays
+            
+            3. Quality Monitoring:
+            - Monitor CPU usage for 4K encoding
+            - Check for dropped frames
+            - Verify bitrate stability on WAYIOT network
+            - Set up alerts for quality degradation
+            
+            Provide 4K configuration report with encoder settings and quality metrics.""",
+            agent=self.video_director(),
+            expected_output="Complete 4K video configuration report with encoder settings and quality monitoring setup",
+        )
+
+    @task
+    def pre_flight_service_checklist(self) -> Task:
+        """Execute final pre-flight checklist before service"""
+        return Task(
+            description="""Execute final pre-flight checklist before service:
+            
+            1. Final Systems Check:
+            - Verify all cameras are operational and positioned
+            - Confirm audio levels are properly set
+            - Check lighting levels (avoid guitar 'unnatural/comical' appearance)
+            - Verify all software is running and stable
+            
+            2. Stream Preparation:
+            - Configure stream settings for platform (YouTube, Facebook, etc.)
+            - Test stream connection and bitrate
+            - Set up stream recording for archive
+            - Verify captions and accessibility features
+            
+            3. Backup Systems:
+            - Test backup recording systems
+            - Verify emergency procedures
+            - Check power backup systems
+            - Confirm communication systems
+            
+            Provide final pre-flight report with green light for service start.""",
+            agent=self.church_stream_producer(),
+            expected_output="Final pre-flight checklist report with service readiness confirmation",
+        )
+
+    @task
+    def live_service_monitoring(self) -> Task:
+        """Monitor and manage live stream during church service"""
+        return Task(
+            description="""Monitor and manage live stream during church service:
+            
+            1. Real-time Monitoring:
+            - Monitor stream quality and stability
+            - Track audio levels and video quality
+            - Watch for dropped frames or bitrate issues
+            - Monitor WAYIOT network stability
+            
+            2. Dynamic Management:
+            - Handle camera switching and transitions
+            - Adjust audio levels as needed
+            - Manage scene changes for service flow
+            - Respond to any technical issues immediately
+            
+            3. Quality Assurance:
+            - Maintain 4K quality throughout service
+            - Monitor for any sync issues
+            - Track viewer engagement and feedback
+            - Log any issues and resolutions
+            
+            Provide continuous monitoring updates and maintain service quality.""",
+            agent=self.church_stream_producer(),
+            expected_output="Continuous service monitoring with quality updates and issue resolution",
+        )
+
+    @crew
+    def church_stream_crew(self) -> Crew:
+        """Church Live Stream Production Crew"""
+        return Crew(
+            agents=[
+                self.network_validator(),
+                self.camera_technician(),
+                self.church_audio_engineer(),
+                self.video_director(),
+                self.church_stream_producer(),
+            ],
+            tasks=[
+                self.network_validation_checklist(),
+                self.camera_systems_setup(),
+                self.audio_systems_configuration(),
+                self.video_4k_configuration(),
+                self.pre_flight_service_checklist(),
+            ],
+            process=Process.hierarchical,
+            manager_agent=self.church_stream_producer(),
+            verbose=True,
+            memory=True,
+            cache=True,
+        )
+
+
 # Utility function to run crews
 async def run_obs_crew(crew_type: str = "streaming", **kwargs):
     """Run a specific OBS crew"""
@@ -382,6 +680,9 @@ async def run_obs_crew(crew_type: str = "streaming", **kwargs):
     elif crew_type == "tutorial":
         crew = TutorialCrew()
         result = crew.tutorial_crew().kickoff(inputs=kwargs)
+    elif crew_type == "church":
+        crew = ChurchLiveStreamProducer()
+        result = crew.church_stream_crew().kickoff(inputs=kwargs)
     else:
         raise ValueError(f"Unknown crew type: {crew_type}")
 
@@ -395,3 +696,7 @@ if __name__ == "__main__":
     # Example: Run streaming crew
     result = asyncio.run(run_obs_crew("streaming"))
     print(result)
+    
+    # Example: Run church service crew
+    # church_result = asyncio.run(run_obs_crew("church"))
+    # print(church_result)
