@@ -1,8 +1,8 @@
 import asyncio
 from typing import Any, Dict, Optional, Type
 
-from ..obs_agent.advanced_features import AdvancedOBSAgent
-from crewai_tools import BaseTool
+from src.obs_agent.advanced_features import AdvancedOBSAgent
+from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field
 
 

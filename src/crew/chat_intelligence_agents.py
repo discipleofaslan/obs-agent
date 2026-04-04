@@ -9,7 +9,7 @@ import logging
 from typing import List, Optional
 
 from crewai import Agent, Crew, Process, Task
-from langchain.llms.base import BaseLLM
+from langchain_core.language_models import BaseLanguageModel as BaseLLM
 
 from .chat_intelligence_tools import (
     ChatAnalysisTool,

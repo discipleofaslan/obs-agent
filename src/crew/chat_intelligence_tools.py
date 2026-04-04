@@ -8,7 +8,7 @@ the chat intelligence system and extract actionable insights.
 import logging
 from typing import Any, Dict, List, Optional, Type
 
-from crewai_tools import BaseTool
+from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field
 
 from ..obs_agent.chat_intelligence import ChatIntelligenceService, ChatAnalysis, ChatMessage

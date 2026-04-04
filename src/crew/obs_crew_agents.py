@@ -1,7 +1,7 @@
 from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
 from dotenv import load_dotenv
-from obs_crew_tools import (
+from src.crew.obs_crew_tools import (
     OBSAudioTool,
     OBSFilterTool,
     OBSRecordingTool,
